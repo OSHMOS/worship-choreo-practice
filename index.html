@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0f16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="안무 연습실" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>청년부 워십 안무 연습실</title>
+  <style>
+    :root {
+      --bg: #0c0f16;
+      --card: #151a24;
+      --surface: #1d2432;
+      --border: #2a3345;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --accent: #10b981;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    button, select, input, textarea { font-family: inherit; color: inherit; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 11px;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 38px;
+    }
+    button:active { transform: scale(0.97); }
+    button:hover { background: #263042; }
+    button.primary, button.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .hidden { display: none !important; }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand-row h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .song-select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      max-width: 240px;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .header-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .progress-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .progress-bar-bg { width: 64px; height: 7px; background: var(--surface); border-radius: 999px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s; }
+    .file-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .file-btn:hover { background: #263042; }
+    .file-btn input { display: none; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    @media (min-width: 980px) {
+      .app { padding: 16px 20px 28px; }
+      .main-grid { grid-template-columns: minmax(0, 1.85fr) minmax(330px, 1fr); gap: 16px; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-pad { padding: 13px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .divider { border: 0; border-top: 1px solid var(--border); margin: 0; }
+
+    /* Sticky Video on Mobile for effortless practice */
+    .video-card {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    @media (min-width: 980px) {
+      .video-card { position: static; }
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+    .zoom-layer {
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      will-change: transform;
+    }
+    .zoom-layer.zoomed { cursor: grab; }
+    .zoom-layer.dragging { transition: none; cursor: grabbing; }
+    .mirror-video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .mirror-video.mirrored { transform: scaleX(-1); }
+
+    .hud-top {
+      position: absolute;
+      top: 8px; left: 8px; right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .hud-group { display: flex; flex-wrap: wrap; gap: 5px; }
+    .hud-badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      backdrop-filter: blur(4px);
+    }
+    .hud-badge.sky { background: rgba(2, 132, 199, 0.88); }
+    .hud-badge.amber { background: rgba(217, 119, 6, 0.88); }
+    .hud-badge.green { background: rgba(16, 185, 129, 0.88); }
+
+    .hud-lyric {
+      position: absolute;
+      bottom: 8px; left: 10px; right: 10px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .hud-lyric-inner {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tap-start-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 15;
+      cursor: pointer;
+    }
+    .big-play-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.92);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      padding-left: 4px;
+    }
+    .tap-start-label {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.72);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.62);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+    .countdown-num { font-size: 72px; font-weight: 900; color: #fff; line-height: 1; text-shadow: 0 4px 18px rgba(0,0,0,0.6); }
+    .countdown-sub { color: rgba(255,255,255,0.9); font-size: 13px; margin-top: 8px; font-weight: 600; }
+    .countdown-skip {
+      margin-top: 12px;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 12px;
+    }
+
+    .timeline-wrap {
+      padding: 9px 12px 11px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .time-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+    .timeline-track {
+      position: relative;
+      height: 26px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .timeline-loop {
+      position: absolute;
+      top: 0; bottom: 0;
+      background: rgba(99, 102, 241, 0.35);
+      border-left: 2px solid var(--primary);
+      border-right: 2px solid var(--primary);
+      pointer-events: none;
+    }
+    .timeline-playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; pointer-events: none; }
+    .timeline-tick { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(148, 163, 184, 0.25); pointer-events: none; }
+
+    /* Mobile Quick Bar right under timeline */
+    .mobile-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px;
+    }
+    @media (min-width: 980px) {
+      .mobile-tabs { display: none; }
+    }
+
+    .toggles-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 600px) { .toggles-grid { grid-template-columns: repeat(3, 1fr); } }
+    .toggle-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-align: left;
+      width: 100%;
+    }
+    .toggle-card.on { border-color: var(--primary); background: var(--primary-soft); }
+    .toggle-title { font-size: 12px; font-weight: 700; }
+    .toggle-sub { font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 1px; }
+    .state-tag { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: var(--surface); color: var(--muted); }
+    .state-tag.on { background: var(--primary); color: #fff; }
+    select.mini-select { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; font-size: 12px; font-weight: 700; }
+
+    .sub-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sliders-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 600px) { .sliders-grid { grid-template-columns: repeat(3, 1fr); } }
+    .slider-label { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .slider-label input[type="range"] { flex: 1; accent-color: var(--primary); }
+
+    .ab-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 600px) { .ab-grid { grid-template-columns: 1fr 1fr; } }
+    .ab-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 12px;
+    }
+    .mini-btn { padding: 4px 8px; min-height: 30px; font-size: 11px; border-radius: 7px; }
+    textarea.note-area {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      resize: vertical;
+      outline: none;
+    }
+    textarea.note-area:focus { border-color: var(--primary); }
+
+    .playlist-card { display: flex; flex-direction: column; }
+    @media (min-width: 980px) { .playlist-card { max-height: calc(100vh - 105px); } }
+    .playlist-head { padding: 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+    .filter-strip { display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; padding-bottom: 2px; }
+    .filter-pill { padding: 5px 10px; min-height: 30px; border-radius: 999px; font-size: 12px; }
+    .section-list { overflow-y: auto; display: flex; flex-direction: column; }
+    .sec-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      border-left: 4px solid transparent;
+      cursor: pointer;
+    }
+    .sec-item:hover { background: rgba(255,255,255,0.03); }
+    .sec-item.active { background: var(--primary-soft); border-left-color: var(--primary); }
+    .sec-thumb-wrap {
+      position: relative;
+      width: 92px;
+      aspect-ratio: 16 / 9;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #000;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+    .sec-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sec-dur {
+      position: absolute;
+      bottom: 2px; right: 3px;
+      background: rgba(0,0,0,0.78);
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .sec-info { flex: 1; min-width: 0; }
+    .sec-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+    .sec-tag { background: var(--surface); padding: 1px 6px; border-radius: 5px; font-weight: 700; }
+    .sec-title { font-size: 13px; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sec-lyric { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .done-btn {
+      width: 34px; height: 34px; min-height: 34px;
+      padding: 0; border-radius: 999px; border: none; background: transparent; font-size: 16px; flex-shrink: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--primary);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 60;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(0,0,0,0.68);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      max-width: 440px; width: 100%; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .kbd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; }
+    .kbd-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- Header with Multi-Song Switcher -->
+    <header class="header">
+      <div>
+        <div class="brand-row">
+          <h1>청년부 워십 안무 연습실</h1>
+          <select id="songSelect" class="song-select" aria-label="곡 선택"></select>
+        </div>
+        <div id="songSubtitle" class="header-sub">불러오는 중...</div>
+      </div>
+
+      <div class="header-actions">
+        <div class="progress-box">
+          <span class="muted">진행</span>
+          <div class="progress-bar-bg"><div id="progressBar" class="progress-bar-fill"></div></div>
+          <strong id="progressText" class="mono">0/18</strong>
+        </div>
+
+        <label class="file-btn" title="내 기기에 있는 다른 안무 영상 임시로 열기">
+          <span>+ 로컬 영상</span>
+          <input id="fileInputLocal" type="file" accept="video/*,.mp4,.mov" />
+        </label>
+
+        <button id="btnExportJson" type="button" class="mini-btn" title="현재 구간 설정을 songs.json 형식으로 복사">📋 JSON</button>
+        <button id="btnShortcuts" type="button" class="mini-btn" title="PC 단축키">⌨️</button>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <div class="main-grid">
+
+      <!-- Left Column: Sticky Video Stage + Controls -->
+      <div class="stack">
+
+        <!-- Video Card -->
+        <div class="card video-card">
+          <div id="videoStage" class="video-stage">
+            <div id="zoomLayer" class="zoom-layer">
+              <video id="videoEl" class="mirror-video" playsinline webkit-playsinline preload="metadata"></video>
+            </div>
+
+            <!-- HUD Top -->
+            <div id="hudTop" class="hud-top">
+              <div class="hud-group">
+                <span id="hudSectionBadge" class="hud-badge">#2 1절 A</span>
+                <span id="hudSpeedBadge" class="hud-badge mono">1.00x</span>
+                <span id="hudMirrorBadge" class="hud-badge sky hidden">🪞 거울</span>
+                <span id="hudZoomBadge" class="hud-badge amber hidden">🔍 1.6x</span>
+              </div>
+              <span id="hudLoopBadge" class="hud-badge green">🔁 반복 ON</span>
+            </div>
+
+            <!-- HUD Lyric -->
+            <div id="hudLyricBar" class="hud-lyric">
+              <div id="hudLyricText" class="hud-lyric-inner">기뻐하며 경배하세 영광의 주 하나님</div>
+            </div>
+
+            <!-- Initial Tap-to-Play Overlay (unlocks audio/video cleanly on iOS & Android) -->
+            <div id="tapStartOverlay" class="tap-start-overlay">
+              <div class="big-play-circle">▶</div>
+              <div id="tapStartLabel" class="tap-start-label">탭해서 #2 1절 A 연습 시작</div>
+            </div>
+
+            <!-- Countdown -->
+            <div id="countdownOverlay" class="countdown-overlay hidden">
+              <div id="countdownNum" class="countdown-num mono">3</div>
+              <div id="countdownSub" class="countdown-sub">자세 잡으세요!</div>
+              <button id="btnCancelCountdown" type="button" class="countdown-skip">바로 시작</button>
+            </div>
+          </div>
+
+          <!-- Timeline -->
+          <div class="timeline-wrap">
+            <div class="time-row mono">
+              <div>
+                <strong id="timeCurrent">00:00.0</strong>
+                <span class="muted"> / </span>
+                <span id="timeTotal" class="muted">03:16.5</span>
+              </div>
+              <div class="muted">
+                A-B: <strong id="loopRangeReadout" style="color: var(--text);">00:21.5 – 00:31.0 (9.5s)</strong>
+              </div>
+            </div>
+            <div id="timelineTrack" class="timeline-track">
+              <div id="timelineTicks"></div>
+              <div id="timelineLoopRegion" class="timeline-loop"></div>
+              <div id="timelinePlayhead" class="timeline-playhead" style="left: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Quick Switcher -->
+        <div class="mobile-tabs">
+          <button id="tabSections" type="button" class="active">📋 안무 구간 (<span id="mobileSecCount">18</span>)</button>
+          <button id="tabControls" type="button">🎛 배속·거울·확대</button>
+        </div>
+
+        <!-- Controls & Fine-Tune -->
+        <div id="controlsPanel" class="stack">
+          <div class="card card-pad stack">
+            <!-- Transport -->
+            <div class="row-between">
+              <div class="row-wrap">
+                <button id="btnPrevSec" type="button">⏮ 이전</button>
+                <button id="btnBack1s" type="button" class="mono">-1s</button>
+                <button id="btnPlayPause" type="button" class="primary" style="min-width: 96px;">▶ 재생</button>
+                <button id="btnRestartLoop" type="button">↺ 처음</button>
+                <button id="btnFwd1s" type="button" class="mono">+1s</button>
+                <button id="btnNextSec" type="button">다음 ⏭</button>
+              </div>
+              <div class="row-wrap">
+                <button id="btnPrevFrame" type="button" class="mini-btn">◀ 1프레임</button>
+                <button id="btnNextFrame" type="button" class="mini-btn">1프레임 ▶</button>
+              </div>
+            </div>
+
+            <hr class="divider" />
+
+            <!-- Speed -->
+            <div class="row-between">
+              <div class="row-wrap">
+                <span class="muted" style="font-size: 12px; font-weight: 700; min-width: 44px;">배속</span>
+                <button data-speed="0.25" class="speed-btn mini-btn mono">0.25x</button>
+                <button data-speed="0.5" class="speed-btn mini-btn mono">0.5x</button>
+                <button data-speed="0.65" class="speed-btn mini-btn mono">0.65x</button>
+                <button data-speed="0.75" class="speed-btn mini-btn mono">0.75x</button>
+                <button data-speed="0.85" class="speed-btn mini-btn mono">0.85x</button>
+                <button data-speed="1" class="speed-btn mini-btn mono active">1.0x</button>
+                <button data-speed="1.25" class="speed-btn mini-btn mono">1.25x</button>
+              </div>
+              <div class="row-wrap" style="min-width: 145px;">
+                <input id="speedSlider" type="range" min="0.25" max="1.25" step="0.05" value="1" style="width: 95px; accent-color: var(--primary);" />
+                <strong id="speedReadout" class="mono" style="font-size: 12px; width: 42px; text-align: right;">1.00x</strong>
+              </div>
+            </div>
+
+            <hr class="divider" />
+
+            <!-- Mirror / Loop / Countdown -->
+            <div class="toggles-grid">
+              <button id="btnMirror" type="button" class="toggle-card">
+                <div>
+                  <div class="toggle-title">🪞 좌우 반전 (거울)</div>
+                  <div class="toggle-sub">보고 그대로 따라 추기</div>
+                </div>
+                <span id="mirrorState" class="state-tag">OFF</span>
+              </button>
+
+              <button id="btnLoop" type="button" class="toggle-card on">
+                <div>
+                  <div class="toggle-title">🔁 구간 무한 반복</div>
+                  <div class="toggle-sub">A-B 구간 자동 루프</div>
+                </div>
+                <span id="loopState" class="state-tag on">ON</span>
+              </button>
+
+              <div class="toggle-card">
+                <div>
+                  <div class="toggle-title">⏱ 카운트다운</div>
+                  <div class="toggle-sub">반복 전 준비 시간</div>
+                </div>
+                <select id="countdownSelect" class="mini-select">
+                  <option value="0">끄기</option>
+                  <option value="3" selected>3초</option>
+                  <option value="5">5초</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Center Dancer Zoom / Crop -->
+            <div class="sub-panel">
+              <div class="row-between">
+                <div class="row-wrap">
+                  <strong style="font-size: 12px;">🔍 메인 댄서(중앙) 확대</strong>
+                  <button data-zoom="1" data-px="0" data-py="0" class="zoom-preset mini-btn active">전체 (1.0x)</button>
+                  <button data-zoom="1.6" data-px="0" data-py="-6" class="zoom-preset mini-btn">중앙 집중 (1.6x)</button>
+                  <button data-zoom="2.2" data-px="0" data-py="-8" class="zoom-preset mini-btn">클로즈업 (2.2x)</button>
+                </div>
+                <button id="btnResetZoom" type="button" class="mini-btn">초기화</button>
+              </div>
+
+              <div class="sliders-grid">
+                <label class="slider-label">
+                  <span class="muted" style="width: 30px;">배율</span>
+                  <input id="zoomSlider" type="range" min="1" max="3" step="0.1" value="1" />
+                  <span id="zoomReadout" class="mono" style="width: 34px; text-align: right;">1.0x</span>
+                </label>
+                <label class="slider-label">
+                  <span class="muted" style="width: 30px;">좌우</span>
+                  <input id="panXSlider" type="range" min="-40" max="40" step="1" value="0" />
+                  <span id="panXReadout" class="mono" style="width: 34px; text-align: right;">0%</span>
+                </label>
+                <label class="slider-label">
+                  <span class="muted" style="width: 30px;">상하</span>
+                  <input id="panYSlider" type="range" min="-40" max="40" step="1" value="0" />
+                  <span id="panYReadout" class="mono" style="width: 34px; text-align: right;">0%</span>
+                </label>
+              </div>
+              <div class="muted" style="font-size: 11px;">💡 확대 상태에서 영상을 손가락/마우스로 직접 드래그해 중앙 댄서에 맞출 수 있어요.</div>
+            </div>
+          </div>
+
+          <!-- Active Section Fine-tune & Notes -->
+          <div class="card card-pad stack">
+            <div class="row-between">
+              <div>
+                <div class="row-wrap">
+                  <span id="activeSecTag" class="pill">1절 A</span>
+                  <strong id="activeSecTitle" style="font-size: 14px;">#2 기뻐하며 경배하세</strong>
+                </div>
+                <div id="activeSecLyric" class="muted" style="font-size: 12px; margin-top: 3px;"></div>
+              </div>
+              <button id="btnToggleDone" type="button">⬜ 연습 완료 표시</button>
+            </div>
+
+            <div class="ab-grid">
+              <div class="ab-box">
+                <span class="muted">시작 (A)</span>
+                <strong id="editStartVal" class="mono">00:21.5</strong>
+                <div class="row-wrap">
+                  <button id="btnStartMinus" type="button" class="mini-btn mono">-0.5s</button>
+                  <button id="btnStartPlus" type="button" class="mini-btn mono">+0.5s</button>
+                  <button id="btnSetStartNow" type="button" class="mini-btn primary">현재</button>
+                </div>
+              </div>
+              <div class="ab-box">
+                <span class="muted">끝 (B)</span>
+                <strong id="editEndVal" class="mono">00:31.0</strong>
+                <div class="row-wrap">
+                  <button id="btnEndMinus" type="button" class="mini-btn mono">-0.5s</button>
+                  <button id="btnEndPlus" type="button" class="mini-btn mono">+0.5s</button>
+                  <button id="btnSetEndNow" type="button" class="mini-btn primary">현재</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="sectionNote" class="muted" style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px;">
+                📝 이 구간 연습 메모 (기기 자동 저장)
+              </label>
+              <textarea id="sectionNote" class="note-area" rows="2" placeholder="예: 오른발부터 스텝, 4박자에 팔 크게 뻗기..."></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Choreography Sections Playlist -->
+      <aside id="playlistPanel" class="card playlist-card">
+        <div class="playlist-head">
+          <div class="row-between">
+            <strong style="font-size: 14px;">안무 구간 리스트</strong>
+            <div class="row-wrap">
+              <button id="btnAddSection" type="button" class="mini-btn primary">+ 새 구간</button>
+              <button id="btnResetSections" type="button" class="mini-btn">초기화</button>
+            </div>
+          </div>
+          <div class="filter-strip">
+            <button data-filter="all" class="filter-btn filter-pill active">전체</button>
+            <button data-filter="todo" class="filter-btn filter-pill">미완료</button>
+            <button data-filter="done" class="filter-btn filter-pill">완료</button>
+            <button data-filter="chorus" class="filter-btn filter-pill">1·2절/후렴</button>
+            <button data-filter="rap" class="filter-btn filter-pill">랩/브릿지</button>
+          </div>
+        </div>
+        <div id="sectionList" class="section-list"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Shortcuts Modal -->
+  <div id="shortcutsModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div class="row-between">
+        <strong>⌨️ PC 키보드 단축키</strong>
+        <button id="btnCloseShortcuts" type="button" class="mini-btn">닫기</button>
+      </div>
+      <div class="kbd-grid">
+        <div class="kbd-item"><span>재생 / 일시정지</span><strong class="mono">Space</strong></div>
+        <div class="kbd-item"><span>구간 처음부터</span><strong class="mono">R</strong></div>
+        <div class="kbd-item"><span>좌우 반전</span><strong class="mono">M</strong></div>
+        <div class="kbd-item"><span>중앙 확대 전환</span><strong class="mono">Z</strong></div>
+        <div class="kbd-item"><span>이전 / 다음 구간</span><strong class="mono">[ / ]</strong></div>
+        <div class="kbd-item"><span>±1초 이동</span><strong class="mono">← / →</strong></div>
+        <div class="kbd-item"><span>±1프레임</span><strong class="mono">Shift+←/→</strong></div>
+        <div class="kbd-item"><span>배속 0.5/0.75/1x</span><strong class="mono">1 / 2 / 3</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    let songsDb = [];
+    let currentSong = null;
+    let sections = [];
+    let activeId = null;
+    let filterMode = 'all';
+    let isMirrored = false;
+    let isLooping = true;
+    let playbackSpeed = 1.0;
+    let countdownSec = 3;
+    let zoomLevel = 1.0;
+    let panX = 0;
+    let panY = 0;
+    let countdownTimer = null;
+    let audioCtx = null;
+    let mobileTab = 'sections'; // On mobile, show 18 sections right below the video first!
+    let loopCheckRaf = null;
+
+    const songSelect = document.getElementById('songSelect');
+    const songSubtitle = document.getElementById('songSubtitle');
+    const videoEl = document.getElementById('videoEl');
+    const videoStage = document.getElementById('videoStage');
+    const zoomLayer = document.getElementById('zoomLayer');
+    const tapStartOverlay = document.getElementById('tapStartOverlay');
+    const tapStartLabel = document.getElementById('tapStartLabel');
+
+    const hudSectionBadge = document.getElementById('hudSectionBadge');
+    const hudSpeedBadge = document.getElementById('hudSpeedBadge');
+    const hudMirrorBadge = document.getElementById('hudMirrorBadge');
+    const hudZoomBadge = document.getElementById('hudZoomBadge');
+    const hudLoopBadge = document.getElementById('hudLoopBadge');
+    const hudLyricText = document.getElementById('hudLyricText');
+
+    const countdownOverlay = document.getElementById('countdownOverlay');
+    const countdownNum = document.getElementById('countdownNum');
+    const countdownSub = document.getElementById('countdownSub');
+
+    const timeCurrent = document.getElementById('timeCurrent');
+    const timeTotal = document.getElementById('timeTotal');
+    const loopRangeReadout = document.getElementById('loopRangeReadout');
+    const timelineTrack = document.getElementById('timelineTrack');
+    const timelineTicks = document.getElementById('timelineTicks');
+    const timelineLoopRegion = document.getElementById('timelineLoopRegion');
+    const timelinePlayhead = document.getElementById('timelinePlayhead');
+
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const btnMirror = document.getElementById('btnMirror');
+    const mirrorState = document.getElementById('mirrorState');
+    const btnLoop = document.getElementById('btnLoop');
+    const loopState = document.getElementById('loopState');
+    const countdownSelect = document.getElementById('countdownSelect');
+
+    const speedSlider = document.getElementById('speedSlider');
+    const speedReadout = document.getElementById('speedReadout');
+    const zoomSlider = document.getElementById('zoomSlider');
+    const zoomReadout = document.getElementById('zoomReadout');
+    const panXSlider = document.getElementById('panXSlider');
+    const panXReadout = document.getElementById('panXReadout');
+    const panYSlider = document.getElementById('panYSlider');
+    const panYReadout = document.getElementById('panYReadout');
+
+    const activeSecTag = document.getElementById('activeSecTag');
+    const activeSecTitle = document.getElementById('activeSecTitle');
+    const activeSecLyric = document.getElementById('activeSecLyric');
+    const btnToggleDone = document.getElementById('btnToggleDone');
+    const editStartVal = document.getElementById('editStartVal');
+    const editEndVal = document.getElementById('editEndVal');
+    const sectionNote = document.getElementById('sectionNote');
+    const sectionList = document.getElementById('sectionList');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const mobileSecCount = document.getElementById('mobileSecCount');
+    const toastEl = document.getElementById('toast');
+
+    const controlsPanel = document.getElementById('controlsPanel');
+    const playlistPanel = document.getElementById('playlistPanel');
+    const tabControls = document.getElementById('tabControls');
+    const tabSections = document.getElementById('tabSections');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.classList.add('hidden'), 2400);
+    }
+
+    function applyMobileTabs() {
+      const isDesktop = window.innerWidth >= 980;
+      if (isDesktop) {
+        controlsPanel.classList.remove('hidden');
+        playlistPanel.classList.remove('hidden');
+      } else {
+        controlsPanel.classList.toggle('hidden', mobileTab !== 'controls');
+        playlistPanel.classList.toggle('hidden', mobileTab !== 'sections');
+        tabControls.classList.toggle('active', mobileTab === 'controls');
+        tabSections.classList.toggle('active', mobileTab === 'sections');
+      }
+    }
+    tabControls.addEventListener('click', () => { mobileTab = 'controls'; applyMobileTabs(); });
+    tabSections.addEventListener('click', () => { mobileTab = 'sections'; applyMobileTabs(); });
+    window.addEventListener('resize', applyMobileTabs);
+
+    function storageKey(songId) { return `worship_choreo_song_${songId}_v1`; }
+
+    function loadSongSections(song) {
+      try {
+        const raw = localStorage.getItem(storageKey(song.id));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return song.sections.map(s => ({ ...s, done: false, note: '' }));
+    }
+
+    function saveSongSections() {
+      if (!currentSong) return;
+      try { localStorage.setItem(storageKey(currentSong.id), JSON.stringify(sections)); } catch (e) {}
+    }
+
+    function getActiveSection() {
+      return sections.find(s => s.id === activeId) || sections[0];
+    }
+
+    function getDuration() {
+      if (Number.isFinite(videoEl.duration) && videoEl.duration > 0) return videoEl.duration;
+      return currentSong ? (currentSong.duration || 196.49) : 196.49;
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, sec);
+      const m = Math.floor(s / 60);
+      const rem = (s % 60).toFixed(1).padStart(4, '0');
+      return `${String(m).padStart(2, '0')}:${rem}`;
+    }
+
+    function playBeep(freq = 660, duration = 0.09) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function cancelCountdown() {
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+      countdownOverlay.classList.add('hidden');
+    }
+
+    function startSectionPlayback(useCountdown = true) {
+      const sec = getActiveSection();
+      if (!sec) return;
+      tapStartOverlay.classList.add('hidden');
+      cancelCountdown();
+      videoEl.pause();
+      try { videoEl.currentTime = sec.start; } catch (e) {}
+      videoEl.playbackRate = playbackSpeed;
+
+      if (useCountdown && countdownSec > 0) {
+        let remaining = countdownSec;
+        countdownOverlay.classList.remove('hidden');
+        countdownSub.textContent = `#${sec.num} ${sec.title} · 준비!`;
+        const showNum = (val, isGo = false) => {
+          countdownNum.textContent = val;
+          playBeep(isGo ? 990 : 660, isGo ? 0.14 : 0.08);
+        };
+        showNum(remaining, false);
+        countdownTimer = setInterval(() => {
+          remaining -= 1;
+          if (remaining > 0) {
+            showNum(remaining, false);
+          } else {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+            showNum('GO!', true);
+            setTimeout(() => {
+              countdownOverlay.classList.add('hidden');
+              try { videoEl.currentTime = sec.start; } catch (e) {}
+              videoEl.playbackRate = playbackSpeed;
+              videoEl.play().catch(() => {});
+            }, 220);
+          }
+        }, 850);
+      } else {
+        videoEl.play().catch(() => {});
+      }
+    }
+
+    // Tight rAF loop checker for crisp A-B looping on iOS & Android
+    function tickLoopCheck() {
+      if (!videoEl.paused && !videoEl.ended && sections.length > 0) {
+        const t = videoEl.currentTime;
+        const dur = getDuration();
+        timeCurrent.textContent = fmtTime(t);
+        timelinePlayhead.style.left = `${Math.min(100, (t / dur) * 100)}%`;
+
+        const sec = getActiveSection();
+        if (isLooping && sec && t >= sec.end) {
+          startSectionPlayback(countdownSec > 0);
+        }
+      }
+      loopCheckRaf = requestAnimationFrame(tickLoopCheck);
+    }
+
+    function loadSong(song) {
+      cancelCountdown();
+      currentSong = song;
+      sections = loadSongSections(song);
+      activeId = (song.defaultSectionId && sections.find(s => s.id === song.defaultSectionId))
+        ? song.defaultSectionId
+        : sections[0].id;
+
+      songSubtitle.textContent = `${song.subtitle} · ${sections.length}개 파트`;
+      mobileSecCount.textContent = sections.length;
+
+      const activeSec = getActiveSection();
+      if (activeSec && activeSec.thumb) videoEl.poster = activeSec.thumb;
+      videoEl.src = song.videoUrl;
+      videoEl.load();
+      tapStartOverlay.classList.remove('hidden');
+
+      videoEl.onloadedmetadata = () => {
+        timeTotal.textContent = fmtTime(getDuration());
+        try { videoEl.currentTime = getActiveSection().start; } catch (e) {}
+        videoEl.playbackRate = playbackSpeed;
+        renderTimeline();
+      };
+
+      updateActiveUI();
+      renderTimeline();
+      renderSectionList();
+      updateProgress();
+    }
+
+    // Load temporary local video for practicing a new song before adding to songs.json
+    document.getElementById('fileInputLocal').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const tempSong = {
+        id: 'local_' + file.name.replace(/[^a-zA-Z0-9]/g, '_'),
+        title: file.name.replace(/\.[^.]+$/, ''),
+        subtitle: '로컬 임시 영상 (구간 추가 후 JSON 복사 가능)',
+        videoUrl: url,
+        duration: 180,
+        defaultSectionId: 'part1',
+        sections: [
+          { id: 'part1', num: 1, tag: '구간 1', group: 'chorus', title: '연습 구간 1', lyric: '시작/끝(A-B) 버튼으로 원하는 구간을 맞추세요', start: 0, end: 15, thumb: '' }
+        ]
+      };
+      songsDb.push(tempSong);
+      renderSongSelect();
+      songSelect.value = tempSong.id;
+      loadSong(tempSong);
+      showToast('로컬 영상을 불러왔습니다!');
+    });
+
+    function renderSongSelect() {
+      songSelect.innerHTML = songsDb.map(s => `<option value="${s.id}">${s.title}</option>`).join('');
+    }
+    songSelect.addEventListener('change', e => {
+      const found = songsDb.find(s => s.id === e.target.value);
+      if (found) loadSong(found);
+    });
+
+    // Export current song sections JSON (for easily adding new songs to data/songs.json)
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      if (!currentSong) return;
+      const payload = {
+        id: currentSong.id,
+        title: currentSong.title,
+        subtitle: currentSong.subtitle,
+        videoUrl: `videos/${currentSong.id}.mp4`,
+        duration: +getDuration().toFixed(2),
+        defaultSectionId: activeId,
+        sections: sections.map(({ done, note, ...rest }) => rest)
+      };
+      const text = JSON.stringify(payload, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('곡 구간 JSON을 클립보드에 복사했어요!'));
+      } else {
+        prompt('아래 JSON을 복사해서 data/songs.json에 추가하세요:', text);
+      }
+    });
+
+    tapStartOverlay.addEventListener('click', () => startSectionPlayback(countdownSec > 0));
+
+    videoEl.addEventListener('play', () => {
+      tapStartOverlay.classList.add('hidden');
+      btnPlayPause.textContent = '⏸ 일시정지';
+    });
+    videoEl.addEventListener('pause', () => {
+      btnPlayPause.textContent = '▶ 재생';
+    });
+    videoEl.addEventListener('timeupdate', () => {
+      const dur = getDuration();
+      timeCurrent.textContent = fmtTime(videoEl.currentTime);
+      timelinePlayhead.style.left = `${Math.min(100, (videoEl.currentTime / dur) * 100)}%`;
+    });
+
+    btnPlayPause.addEventListener('click', () => {
+      if (countdownTimer) { cancelCountdown(); return; }
+      if (videoEl.paused) {
+        const sec = getActiveSection();
+        if (sec && (videoEl.currentTime < sec.start || videoEl.currentTime >= sec.end)) {
+          videoEl.currentTime = sec.start;
+        }
+        videoEl.playbackRate = playbackSpeed;
+        videoEl.play().catch(() => {});
+      } else {
+        videoEl.pause();
+      }
+    });
+
+    document.getElementById('btnRestartLoop').addEventListener('click', () => startSectionPlayback(true));
+    document.getElementById('btnCancelCountdown').addEventListener('click', () => {
+      cancelCountdown();
+      videoEl.currentTime = getActiveSection().start;
+      videoEl.play().catch(() => {});
+    });
+    document.getElementById('btnBack1s').addEventListener('click', () => { videoEl.currentTime = Math.max(0, videoEl.currentTime - 1); });
+    document.getElementById('btnFwd1s').addEventListener('click', () => { videoEl.currentTime = Math.min(getDuration(), videoEl.currentTime + 1); });
+    document.getElementById('btnPrevFrame').addEventListener('click', () => { videoEl.pause(); videoEl.currentTime = Math.max(0, videoEl.currentTime - 1/30); });
+    document.getElementById('btnNextFrame').addEventListener('click', () => { videoEl.pause(); videoEl.currentTime = Math.min(getDuration(), videoEl.currentTime + 1/30); });
+
+    function moveSection(delta) {
+      const idx = sections.findIndex(s => s.id === activeId);
+      const nextIdx = Math.max(0, Math.min(sections.length - 1, idx + delta));
+      selectSection(sections[nextIdx].id, true);
+    }
+    document.getElementById('btnPrevSec').addEventListener('click', () => moveSection(-1));
+    document.getElementById('btnNextSec').addEventListener('click', () => moveSection(1));
+
+    timelineTrack.addEventListener('click', e => {
+      const rect = timelineTrack.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      videoEl.currentTime = ratio * getDuration();
+    });
+
+    function setSpeed(val) {
+      playbackSpeed = Math.max(0.25, Math.min(1.25, Number(val)));
+      videoEl.playbackRate = playbackSpeed;
+      speedSlider.value = playbackSpeed;
+      speedReadout.textContent = `${playbackSpeed.toFixed(2)}x`;
+      hudSpeedBadge.textContent = `${playbackSpeed.toFixed(2)}x`;
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.classList.toggle('active', Math.abs(Number(btn.dataset.speed) - playbackSpeed) < 0.01);
+      });
+    }
+    document.querySelectorAll('.speed-btn').forEach(btn => btn.addEventListener('click', () => setSpeed(btn.dataset.speed)));
+    speedSlider.addEventListener('input', e => setSpeed(e.target.value));
+
+    function toggleMirror() {
+      isMirrored = !isMirrored;
+      videoEl.classList.toggle('mirrored', isMirrored);
+      mirrorState.textContent = isMirrored ? 'ON' : 'OFF';
+      mirrorState.classList.toggle('on', isMirrored);
+      btnMirror.classList.toggle('on', isMirrored);
+      hudMirrorBadge.classList.toggle('hidden', !isMirrored);
+    }
+    btnMirror.addEventListener('click', toggleMirror);
+
+    function toggleLoop() {
+      isLooping = !isLooping;
+      loopState.textContent = isLooping ? 'ON' : 'OFF';
+      loopState.classList.toggle('on', isLooping);
+      btnLoop.classList.toggle('on', isLooping);
+      hudLoopBadge.classList.toggle('hidden', !isLooping);
+    }
+    btnLoop.addEventListener('click', toggleLoop);
+    countdownSelect.addEventListener('change', e => { countdownSec = Number(e.target.value); });
+
+    function applyZoomPan() {
+      zoomLayer.style.transform = `translate(${panX}%, ${panY}%) scale(${zoomLevel})`;
+      zoomLayer.classList.toggle('zoomed', zoomLevel > 1.01);
+      zoomSlider.value = zoomLevel;
+      zoomReadout.textContent = `${zoomLevel.toFixed(1)}x`;
+      panXSlider.value = panX;
+      panXReadout.textContent = `${panX}%`;
+      panYSlider.value = panY;
+      panYReadout.textContent = `${panY}%`;
+
+      if (zoomLevel > 1.01) {
+        hudZoomBadge.classList.remove('hidden');
+        hudZoomBadge.textContent = `🔍 ${zoomLevel.toFixed(1)}x`;
+      } else {
+        hudZoomBadge.classList.add('hidden');
+      }
+      document.querySelectorAll('.zoom-preset').forEach(btn => {
+        btn.classList.toggle('active', Math.abs(Number(btn.dataset.zoom) - zoomLevel) < 0.05);
+      });
+    }
+    document.querySelectorAll('.zoom-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        zoomLevel = Number(btn.dataset.zoom);
+        panX = Number(btn.dataset.px);
+        panY = Number(btn.dataset.py);
+        applyZoomPan();
+      });
+    });
+    zoomSlider.addEventListener('input', e => {
+      zoomLevel = Number(e.target.value);
+      if (zoomLevel <= 1.0) { panX = 0; panY = 0; }
+      applyZoomPan();
+    });
+    panXSlider.addEventListener('input', e => { panX = Number(e.target.value); applyZoomPan(); });
+    panYSlider.addEventListener('input', e => { panY = Number(e.target.value); applyZoomPan(); });
+    document.getElementById('btnResetZoom').addEventListener('click', () => { zoomLevel = 1.0; panX = 0; panY = 0; applyZoomPan(); });
+
+    let isDragging = false, dragStartX = 0, dragStartY = 0, startPanX = 0, startPanY = 0;
+    zoomLayer.addEventListener('pointerdown', e => {
+      if (zoomLevel <= 1.01) return;
+      isDragging = true;
+      dragStartX = e.clientX; dragStartY = e.clientY;
+      startPanX = panX; startPanY = panY;
+      zoomLayer.classList.add('dragging');
+      zoomLayer.setPointerCapture(e.pointerId);
+    });
+    zoomLayer.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      const rect = videoStage.getBoundingClientRect();
+      panX = Math.max(-40, Math.min(40, Math.round(startPanX + ((e.clientX - dragStartX) / rect.width) * 100)));
+      panY = Math.max(-40, Math.min(40, Math.round(startPanY + ((e.clientY - dragStartY) / rect.height) * 100)));
+      applyZoomPan();
+    });
+    const endDrag = () => { isDragging = false; zoomLayer.classList.remove('dragging'); };
+    zoomLayer.addEventListener('pointerup', endDrag);
+    zoomLayer.addEventListener('pointercancel', endDrag);
+
+    function adjustBoundary(which, delta) {
+      const sec = getActiveSection();
+      const dur = getDuration();
+      if (which === 'start') sec.start = Math.max(0, Math.min(sec.end - 1.0, +(sec.start + delta).toFixed(1)));
+      else sec.end = Math.min(dur, Math.max(sec.start + 1.0, +(sec.end + delta).toFixed(1)));
+      saveSongSections(); updateActiveUI(); renderTimeline(); renderSectionList();
+    }
+    document.getElementById('btnStartMinus').addEventListener('click', () => adjustBoundary('start', -0.5));
+    document.getElementById('btnStartPlus').addEventListener('click', () => adjustBoundary('start', 0.5));
+    document.getElementById('btnEndMinus').addEventListener('click', () => adjustBoundary('end', -0.5));
+    document.getElementById('btnEndPlus').addEventListener('click', () => adjustBoundary('end', 0.5));
+    document.getElementById('btnSetStartNow').addEventListener('click', () => {
+      const sec = getActiveSection();
+      sec.start = Math.min(sec.end - 1.0, +videoEl.currentTime.toFixed(1));
+      saveSongSections(); updateActiveUI(); renderTimeline(); renderSectionList();
+    });
+    document.getElementById('btnSetEndNow').addEventListener('click', () => {
+      const sec = getActiveSection();
+      sec.end = Math.max(sec.start + 1.0, +videoEl.currentTime.toFixed(1));
+      saveSongSections(); updateActiveUI(); renderTimeline(); renderSectionList();
+    });
+
+    sectionNote.addEventListener('input', e => { getActiveSection().note = e.target.value; saveSongSections(); });
+    btnToggleDone.addEventListener('click', () => {
+      const sec = getActiveSection();
+      sec.done = !sec.done;
+      saveSongSections(); updateActiveUI(); renderSectionList(); updateProgress();
+    });
+
+    document.getElementById('btnAddSection').addEventListener('click', () => {
+      const cur = +videoEl.currentTime.toFixed(1);
+      const end = Math.min(getDuration(), +(cur + 10.0).toFixed(1));
+      const newSec = {
+        id: 'custom_' + Date.now(), num: sections.length + 1, tag: '내 구간', group: 'chorus',
+        title: `커스텀 집중 구간 ${sections.length + 1}`,
+        lyric: `${fmtTime(cur)} ~ ${fmtTime(end)} 직접 추가한 연습 구간`,
+        start: cur, end: end, thumb: '', done: false, note: ''
+      };
+      sections.push(newSec);
+      saveSongSections();
+      mobileSecCount.textContent = sections.length;
+      selectSection(newSec.id, false);
+      updateProgress();
+      showToast('새 연습 구간이 추가되었습니다!');
+    });
+
+    document.getElementById('btnResetSections').addEventListener('click', () => {
+      if (!currentSong || !confirm('이 곡의 구간 설정과 체크리스트를 기본값으로 초기화할까요?')) return;
+      localStorage.removeItem(storageKey(currentSong.id));
+      sections = loadSongSections(currentSong);
+      activeId = currentSong.defaultSectionId || sections[0].id;
+      mobileSecCount.textContent = sections.length;
+      selectSection(activeId, false);
+      updateProgress();
+      showToast('기본 구간으로 초기화되었습니다.');
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterMode = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === filterMode));
+        renderSectionList();
+      });
+    });
+
+    const shortcutsModal = document.getElementById('shortcutsModal');
+    document.getElementById('btnShortcuts').addEventListener('click', () => shortcutsModal.classList.remove('hidden'));
+    document.getElementById('btnCloseShortcuts').addEventListener('click', () => shortcutsModal.classList.add('hidden'));
+    shortcutsModal.addEventListener('click', e => { if (e.target === shortcutsModal) shortcutsModal.classList.add('hidden'); });
+
+    window.addEventListener('keydown', e => {
+      if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.code === 'Space') { e.preventDefault(); btnPlayPause.click(); }
+      else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); startSectionPlayback(true); }
+      else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleMirror(); }
+      else if (e.key === 'z' || e.key === 'Z') {
+        e.preventDefault();
+        if (zoomLevel < 1.3) { zoomLevel = 1.6; panX = 0; panY = -6; }
+        else if (zoomLevel < 1.9) { zoomLevel = 2.2; panX = 0; panY = -8; }
+        else { zoomLevel = 1.0; panX = 0; panY = 0; }
+        applyZoomPan();
+      }
+      else if (e.key === '[') moveSection(-1);
+      else if (e.key === ']') moveSection(1);
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); (e.shiftKey ? document.getElementById('btnPrevFrame') : document.getElementById('btnBack1s')).click(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); (e.shiftKey ? document.getElementById('btnNextFrame') : document.getElementById('btnFwd1s')).click(); }
+      else if (e.key === '1') setSpeed(0.5);
+      else if (e.key === '2') setSpeed(0.75);
+      else if (e.key === '3') setSpeed(1.0);
+    });
+
+    function selectSection(id, autoPlay = true) {
+      activeId = id;
+      updateActiveUI();
+      renderTimeline();
+      renderSectionList();
+      if (autoPlay) startSectionPlayback(countdownSec > 0);
+      else try { videoEl.currentTime = getActiveSection().start; } catch (e) {}
+    }
+
+    function updateActiveUI() {
+      const sec = getActiveSection();
+      if (!sec) return;
+      const dur = (sec.end - sec.start).toFixed(1);
+      activeSecTag.textContent = sec.tag;
+      activeSecTitle.textContent = `#${sec.num} ${sec.title}`;
+      activeSecLyric.textContent = sec.lyric;
+      editStartVal.textContent = fmtTime(sec.start);
+      editEndVal.textContent = fmtTime(sec.end);
+      loopRangeReadout.textContent = `${fmtTime(sec.start)} – ${fmtTime(sec.end)} (${dur}s)`;
+      sectionNote.value = sec.note || '';
+      hudSectionBadge.textContent = `#${sec.num} ${sec.tag}`;
+      hudLyricText.textContent = sec.lyric;
+      tapStartLabel.textContent = `탭해서 #${sec.num} ${sec.tag} 연습 시작`;
+
+      btnToggleDone.textContent = sec.done ? '✅ 마스터 완료됨' : '⬜ 연습 완료 표시';
+      btnToggleDone.classList.toggle('active', sec.done);
+    }
+
+    function renderTimeline() {
+      const dur = getDuration();
+      const sec = getActiveSection();
+      if (!sec) return;
+      timelineLoopRegion.style.left = `${(sec.start / dur) * 100}%`;
+      timelineLoopRegion.style.width = `${Math.max(0.8, ((sec.end - sec.start) / dur) * 100)}%`;
+      timelineTicks.innerHTML = sections.map(s => `<div class="timeline-tick" style="left:${(s.start / dur) * 100}%"></div>`).join('');
+    }
+
+    function updateProgress() {
+      const doneCount = sections.filter(s => s.done).length;
+      progressBar.style.width = `${sections.length ? Math.round((doneCount / sections.length) * 100) : 0}%`;
+      progressText.textContent = `${doneCount}/${sections.length}`;
+    }
+
+    function renderSectionList() {
+      const filtered = sections.filter(s => {
+        if (filterMode === 'todo') return !s.done;
+        if (filterMode === 'done') return s.done;
+        if (filterMode === 'chorus') return s.group === 'chorus';
+        if (filterMode === 'rap') return s.group === 'rap';
+        return true;
+      });
+      sectionList.innerHTML = filtered.map(s => {
+        const isActive = s.id === activeId;
+        const dur = (s.end - s.start).toFixed(1);
+        return `
+          <div data-id="${s.id}" class="sec-item ${isActive ? 'active' : ''}">
+            <div class="sec-thumb-wrap">
+              ${s.thumb ? `<img src="${s.thumb}" alt="" loading="lazy" />` : ''}
+              <span class="sec-dur mono">${dur}s</span>
+            </div>
+            <div class="sec-info">
+              <div class="sec-meta">
+                <strong class="mono muted">#${s.num}</strong>
+                <span class="sec-tag">${s.tag}</span>
+                <span class="mono muted" style="margin-left:auto;">${fmtTime(s.start)}</span>
+              </div>
+              <div class="sec-title">${s.title}</div>
+              <div class="sec-lyric">${s.lyric}</div>
+            </div>
+            <button data-done-id="${s.id}" type="button" class="done-btn" title="완료 토글">${s.done ? '✅' : '⬜'}</button>
+          </div>
+        `;
+      }).join('');
+
+      sectionList.querySelectorAll('.sec-item').forEach(el => {
+        el.addEventListener('click', e => {
+          if (e.target.closest('.done-btn')) return;
+          selectSection(el.dataset.id, true);
+        });
+      });
+      sectionList.querySelectorAll('.done-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const sec = sections.find(s => s.id === btn.dataset.doneId);
+          if (sec) { sec.done = !sec.done; saveSongSections(); updateActiveUI(); renderSectionList(); updateProgress(); }
+        });
+      });
+    }
+
+    async function init() {
+      applyMobileTabs();
+      applyZoomPan();
+      try {
+        const res = await fetch('./data/songs.json');
+        const data = await res.json();
+        songsDb = data.songs || [];
+        renderSongSelect();
+        if (songsDb.length > 0) {
+          loadSong(songsDb[0]);
+        }
+      } catch (e) {
+        songSubtitle.textContent = '곡 목록을 불러오지 못했습니다. 새로고침해 주세요.';
+      }
+      tickLoopCheck();
+    }
+
+    init();
+  </script>
+</body>
+</html>

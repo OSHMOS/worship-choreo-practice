@@ -1,0 +1,17 @@
+{
+  "name": "청년부 워십 안무 연습실",
+  "short_name": "안무 연습실",
+  "description": "원본 영상을 파트별로 쪼개서 반복·거울모드·배속·확대로 집중 연습하는 웹 앱",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c0f16",
+  "theme_color": "#0c0f16",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
