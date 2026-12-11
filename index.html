@@ -425,32 +425,47 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 6px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 6px 8px;
-      overflow-x: auto;
     }
     .loop-span-controls {
       display: flex;
       align-items: center;
-      gap: 4px;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
+      gap: 6px;
     }
-    .loop-span-controls .mini-btn {
-      padding: 3px 7px;
+    .loop-span-stepper, .loop-span-presets {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .loop-span-controls .mini-btn,
+    .loop-span-strip .mini-btn {
+      padding: 3px 6px;
       min-height: 27px;
-      min-width: 27px;
+      min-width: 26px;
       font-size: 11px;
       border-radius: 7px;
     }
-    .span-custom-pill {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-      padding: 3px 8px;
+    .span-val-box {
+      width: 48px;
+      height: 27px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      color: #e0e7ff;
       font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* 4-Stage Practice Status Picker (Active Section Card) */
@@ -827,14 +842,18 @@
                   <span id="loopSpanRangeLabel" class="pill mono">#2 (1구간)</span>
                 </div>
                 <div class="loop-span-controls" data-span-group="controls">
-                  <button type="button" class="mini-btn span-dec" title="반복 구간 수 줄이기">−</button>
-                  <button type="button" data-span="1" class="mini-btn span-preset active">1</button>
-                  <button type="button" data-span="2" class="mini-btn span-preset">2</button>
-                  <button type="button" data-span="3" class="mini-btn span-preset">3</button>
-                  <button type="button" data-span="4" class="mini-btn span-preset">4</button>
-                  <span class="span-custom-pill pill mono hidden"></span>
-                  <button type="button" class="mini-btn span-inc" title="반복 구간 수 늘리기">+</button>
-                  <button type="button" data-span="all" class="mini-btn span-preset">끝까지</button>
+                  <div class="loop-span-stepper">
+                    <button type="button" class="mini-btn span-dec" title="반복 구간 수 줄이기">−</button>
+                    <span class="span-val-box mono">1구간</span>
+                    <button type="button" class="mini-btn span-inc" title="반복 구간 수 늘리기">+</button>
+                  </div>
+                  <div class="loop-span-presets">
+                    <button type="button" data-span="1" class="mini-btn span-preset active">1</button>
+                    <button type="button" data-span="2" class="mini-btn span-preset">2</button>
+                    <button type="button" data-span="3" class="mini-btn span-preset">3</button>
+                    <button type="button" data-span="4" class="mini-btn span-preset">4</button>
+                    <button type="button" data-span="all" class="mini-btn span-preset">끝까지</button>
+                  </div>
                 </div>
               </div>
               <div class="muted" style="font-size: 11px;">💡 선택한 구간부터 뒤로 이어지는 구간을 묶어서 연결 동작까지 한 번에 반복 연습할 수 있어요.</div>
@@ -933,16 +952,18 @@
               <button id="btnResetSections" type="button" class="mini-btn">초기화</button>
             </div>
           </div>
-          <div class="loop-span-strip">
-            <span class="muted" style="font-size: 11px; font-weight: 700; white-space: nowrap;">🔗 연속 반복</span>
-            <div class="loop-span-controls" data-span-group="playlist">
+          <div class="loop-span-strip loop-span-controls" data-span-group="playlist">
+            <div class="loop-span-stepper">
+              <span class="muted" style="font-size: 11px; font-weight: 700; white-space: nowrap; margin-right: 3px;">🔗 연속</span>
               <button type="button" class="mini-btn span-dec" title="반복 구간 수 줄이기">−</button>
+              <span class="span-val-box mono">1구간</span>
+              <button type="button" class="mini-btn span-inc" title="반복 구간 수 늘리기">+</button>
+            </div>
+            <div class="loop-span-presets">
               <button type="button" data-span="1" class="mini-btn span-preset active">1</button>
               <button type="button" data-span="2" class="mini-btn span-preset">2</button>
               <button type="button" data-span="3" class="mini-btn span-preset">3</button>
               <button type="button" data-span="4" class="mini-btn span-preset">4</button>
-              <span class="span-custom-pill pill mono hidden"></span>
-              <button type="button" class="mini-btn span-inc" title="반복 구간 수 늘리기">+</button>
               <button type="button" data-span="all" class="mini-btn span-preset">끝까지</button>
             </div>
           </div>
@@ -1216,15 +1237,14 @@
 
     function stepLoopSpan(delta) {
       if (!sections.length) return;
-      if (loopSpan === 'all') {
-        if (delta < 0) {
-          const curCount = getLoopRange().count;
-          setLoopSpan(Math.max(1, curCount - 1), true);
-        }
-        return;
+      const idx = sections.findIndex(s => s.id === activeId);
+      const startIdx = idx >= 0 ? idx : 0;
+      const remain = Math.max(1, sections.length - startIdx);
+      const curCount = getLoopRange().count || 1;
+      const next = Math.max(1, Math.min(remain, curCount + delta));
+      if (next !== curCount || (loopSpan === 'all' && delta < 0)) {
+        setLoopSpan(next, true);
       }
-      const next = Math.max(1, Math.min(sections.length, loopSpan + delta));
-      if (next !== loopSpan) setLoopSpan(next, true);
     }
 
     function getDuration() {
@@ -1529,17 +1549,16 @@
 
     function updateLoopSpanControls() {
       const range = getLoopRange();
+      const displayCount = range.count || (typeof loopSpan === 'number' ? loopSpan : 1);
       document.querySelectorAll('.loop-span-controls').forEach(group => {
         group.querySelectorAll('.span-preset').forEach(btn => {
           const val = btn.dataset.span;
-          const isMatch = (val === 'all' && loopSpan === 'all') || (val !== 'all' && Number(val) === loopSpan);
+          const isMatch = (val === 'all' && loopSpan === 'all') || (val !== 'all' && loopSpan !== 'all' && Number(val) === displayCount);
           btn.classList.toggle('active', isMatch);
         });
-        const customPill = group.querySelector('.span-custom-pill');
-        if (customPill) {
-          const isCustom = typeof loopSpan === 'number' && loopSpan > 4;
-          customPill.classList.toggle('hidden', !isCustom);
-          if (isCustom) customPill.textContent = `${loopSpan}구간`;
+        const valBox = group.querySelector('.span-val-box');
+        if (valBox) {
+          valBox.textContent = `${displayCount}구간`;
         }
       });
 
