@@ -23,6 +23,10 @@
       --primary-hover: #4f46e5;
       --primary-soft: rgba(99, 102, 241, 0.18);
       --accent: #10b981;
+      --status-red: #ef4444;
+      --status-orange: #f97316;
+      --status-yellow: #eab308;
+      --status-green: #10b981;
       --radius: 12px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -126,8 +130,19 @@
       padding: 6px 10px;
       font-size: 12px;
     }
-    .progress-bar-bg { width: 64px; height: 7px; background: var(--surface); border-radius: 999px; overflow: hidden; }
-    .progress-bar-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s; }
+    .progress-bar-bg {
+      width: 78px;
+      height: 8px;
+      background: var(--surface);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+    .progress-seg { height: 100%; width: 0%; transition: width 0.25s; }
+    .progress-seg.green { background: var(--status-green); }
+    .progress-seg.yellow { background: var(--status-yellow); }
+    .progress-seg.orange { background: var(--status-orange); }
+    .progress-seg.red { background: var(--status-red); }
     .file-btn {
       display: inline-flex;
       align-items: center;
@@ -405,11 +420,92 @@
     }
     textarea.note-area:focus { border-color: var(--primary); }
 
+    /* Consecutive Loop Controls */
+    .loop-span-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      overflow-x: auto;
+    }
+    .loop-span-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+    .loop-span-controls .mini-btn {
+      padding: 3px 7px;
+      min-height: 27px;
+      min-width: 27px;
+      font-size: 11px;
+      border-radius: 7px;
+    }
+    .span-custom-pill {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+
+    /* 4-Stage Practice Status Picker (Active Section Card) */
+    .status-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 8px;
+      min-height: 30px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.08s;
+    }
+    .status-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--pill-color);
+      opacity: 0.7;
+      flex-shrink: 0;
+    }
+    .status-pill[data-color="red"] { --pill-color: var(--status-red); --pill-bg: rgba(239, 68, 68, 0.2); }
+    .status-pill[data-color="orange"] { --pill-color: var(--status-orange); --pill-bg: rgba(249, 115, 22, 0.2); }
+    .status-pill[data-color="yellow"] { --pill-color: var(--status-yellow); --pill-bg: rgba(234, 179, 8, 0.2); }
+    .status-pill[data-color="green"] { --pill-color: var(--status-green); --pill-bg: rgba(16, 185, 129, 0.22); }
+    .status-pill:hover {
+      border-color: var(--pill-color);
+      color: var(--text);
+      background: var(--pill-bg);
+    }
+    .status-pill.selected {
+      background: var(--pill-bg);
+      border-color: var(--pill-color);
+      color: #fff;
+      box-shadow: 0 0 0 1px var(--pill-color) inset;
+    }
+    .status-pill.selected .dot { opacity: 1; }
+
     .playlist-card { display: flex; flex-direction: column; }
     @media (min-width: 980px) { .playlist-card { max-height: calc(100vh - 105px); } }
-    .playlist-head { padding: 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
-    .filter-strip { display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; padding-bottom: 2px; }
-    .filter-pill { padding: 5px 10px; min-height: 30px; border-radius: 999px; font-size: 12px; }
+    .playlist-head { padding: 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+    .filter-strip { display: flex; flex-wrap: wrap; gap: 5px; }
+    .filter-pill { padding: 4px 8px; min-height: 27px; border-radius: 999px; font-size: 11px; }
+    .filter-cnt { font-size: 10px; opacity: 0.85; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     .section-list { overflow-y: auto; display: flex; flex-direction: column; }
     .sec-item {
       display: flex;
@@ -419,12 +515,15 @@
       border-bottom: 1px solid var(--border);
       border-left: 4px solid transparent;
       cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
     }
     .sec-item:hover { background: rgba(255,255,255,0.03); }
     .sec-item.active { background: var(--primary-soft); border-left-color: var(--primary); }
+    .sec-item.in-loop { background: rgba(99, 102, 241, 0.085); border-left-color: rgba(129, 140, 248, 0.65); }
+    .sec-item.playing-now { box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.45); }
     .sec-thumb-wrap {
       position: relative;
-      width: 92px;
+      width: 88px;
       aspect-ratio: 16 / 9;
       border-radius: 7px;
       overflow: hidden;
@@ -443,14 +542,78 @@
       border-radius: 4px;
     }
     .sec-info { flex: 1; min-width: 0; }
-    .sec-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; }
-    .sec-tag { background: var(--surface); padding: 1px 6px; border-radius: 5px; font-weight: 700; }
+    .sec-meta { display: flex; align-items: center; gap: 5px; font-size: 11px; flex-wrap: nowrap; }
+    .sec-tag { background: var(--surface); padding: 1px 6px; border-radius: 5px; font-weight: 700; white-space: nowrap; }
+    .loop-order-tag {
+      background: rgba(99, 102, 241, 0.28);
+      color: #c7d2fe;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .playing-pill {
+      background: rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
     .sec-title { font-size: 13px; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sec-lyric { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .done-btn {
-      width: 34px; height: 34px; min-height: 34px;
-      padding: 0; border-radius: 999px; border: none; background: transparent; font-size: 16px; flex-shrink: 0;
+
+    /* 4-Stage Color Check Dots inside each playlist item */
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
     }
+    .status-dot {
+      width: 24px;
+      height: 24px;
+      min-height: 24px;
+      padding: 0;
+      border-radius: 999px;
+      border: 2px solid var(--dot-color);
+      background: var(--dot-soft);
+      color: var(--dot-idle-text, transparent);
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.45;
+      transition: transform 0.1s, background 0.15s, box-shadow 0.15s, opacity 0.15s, color 0.15s;
+    }
+    .status-dot[data-status="red"] { --dot-color: var(--status-red); --dot-soft: rgba(239, 68, 68, 0.12); --dot-ring: rgba(239, 68, 68, 0.45); }
+    .status-dot[data-status="orange"] { --dot-color: var(--status-orange); --dot-soft: rgba(249, 115, 22, 0.12); --dot-ring: rgba(249, 115, 22, 0.45); }
+    .status-dot[data-status="yellow"] { --dot-color: var(--status-yellow); --dot-soft: rgba(234, 179, 8, 0.12); --dot-ring: rgba(234, 179, 8, 0.45); }
+    .status-dot[data-status="green"] { --dot-color: var(--status-green); --dot-soft: rgba(16, 185, 129, 0.12); --dot-ring: rgba(16, 185, 129, 0.48); --dot-idle-text: rgba(16, 185, 129, 0.85); }
+    .status-dot:hover { opacity: 0.92; background: var(--dot-soft); transform: scale(1.08); }
+    .status-dot.selected {
+      background: var(--dot-color);
+      border-color: var(--dot-color);
+      color: #fff;
+      opacity: 1;
+      box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--dot-ring);
+    }
+    .status-dot.selected:hover { background: var(--dot-color); }
+    .status-label {
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 2px;
+      white-space: nowrap;
+    }
+    .status-label.none { color: var(--muted); font-weight: 500; opacity: 0.65; }
+    .status-label.red { color: #fca5a5; }
+    .status-label.orange { color: #fdba74; }
+    .status-label.yellow { color: #fde047; }
+    .status-label.green { color: #6ee7b7; }
 
     .toast {
       position: fixed;
@@ -464,6 +627,7 @@
       font-weight: 700;
       z-index: 60;
       box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+      pointer-events: none;
     }
 
     .modal-bg {
@@ -493,9 +657,14 @@
       </div>
 
       <div class="header-actions">
-        <div class="progress-box">
+        <div class="progress-box" title="초록(완료됨) · 노랑(조금만 더) · 주황(몇 번 더) · 빨강(집중 연습)">
           <span class="muted">진행</span>
-          <div class="progress-bar-bg"><div id="progressBar" class="progress-bar-fill"></div></div>
+          <div class="progress-bar-bg">
+            <div id="progGreen" class="progress-seg green"></div>
+            <div id="progYellow" class="progress-seg yellow"></div>
+            <div id="progOrange" class="progress-seg orange"></div>
+            <div id="progRed" class="progress-seg red"></div>
+          </div>
           <strong id="progressText" class="mono">0/18</strong>
         </div>
 
@@ -650,6 +819,27 @@
               </div>
             </div>
 
+            <!-- Consecutive Multi-Section Loop Count -->
+            <div class="sub-panel">
+              <div class="row-between">
+                <div class="row-wrap">
+                  <strong style="font-size: 12px;">🔗 이어서 반복할 구간 수</strong>
+                  <span id="loopSpanRangeLabel" class="pill mono">#2 (1구간)</span>
+                </div>
+                <div class="loop-span-controls" data-span-group="controls">
+                  <button type="button" class="mini-btn span-dec" title="반복 구간 수 줄이기">−</button>
+                  <button type="button" data-span="1" class="mini-btn span-preset active">1</button>
+                  <button type="button" data-span="2" class="mini-btn span-preset">2</button>
+                  <button type="button" data-span="3" class="mini-btn span-preset">3</button>
+                  <button type="button" data-span="4" class="mini-btn span-preset">4</button>
+                  <span class="span-custom-pill pill mono hidden"></span>
+                  <button type="button" class="mini-btn span-inc" title="반복 구간 수 늘리기">+</button>
+                  <button type="button" data-span="all" class="mini-btn span-preset">끝까지</button>
+                </div>
+              </div>
+              <div class="muted" style="font-size: 11px;">💡 선택한 구간부터 뒤로 이어지는 구간을 묶어서 연결 동작까지 한 번에 반복 연습할 수 있어요.</div>
+            </div>
+
             <!-- Center Dancer Zoom / Crop -->
             <div class="sub-panel">
               <div class="row-between">
@@ -690,10 +880,16 @@
                 <div class="row-wrap">
                   <span id="activeSecTag" class="pill">1절 A</span>
                   <strong id="activeSecTitle" style="font-size: 14px;">#2 기뻐하며 경배하세</strong>
+                  <span id="activeLoopHint" class="pill mono hidden"></span>
                 </div>
                 <div id="activeSecLyric" class="muted" style="font-size: 12px; margin-top: 3px;"></div>
               </div>
-              <button id="btnToggleDone" type="button">⬜ 연습 완료 표시</button>
+              <div id="activeStatusGroup" class="status-picker" role="group" aria-label="이 구간 연습 상태">
+                <button type="button" data-status="red" data-color="red" class="status-pill" title="빨강: 집중 연습 필요"><span class="dot"></span>집중 연습</button>
+                <button type="button" data-status="orange" data-color="orange" class="status-pill" title="주황: 몇 번 더 연습 필요"><span class="dot"></span>몇 번 더</button>
+                <button type="button" data-status="yellow" data-color="yellow" class="status-pill" title="노랑: 조금만 더 연습"><span class="dot"></span>조금만 더</button>
+                <button type="button" data-status="green" data-color="green" class="status-pill" title="초록: 완료됨"><span class="dot"></span>완료됨</button>
+              </div>
             </div>
 
             <div class="ab-grid">
@@ -737,12 +933,28 @@
               <button id="btnResetSections" type="button" class="mini-btn">초기화</button>
             </div>
           </div>
+          <div class="loop-span-strip">
+            <span class="muted" style="font-size: 11px; font-weight: 700; white-space: nowrap;">🔗 연속 반복</span>
+            <div class="loop-span-controls" data-span-group="playlist">
+              <button type="button" class="mini-btn span-dec" title="반복 구간 수 줄이기">−</button>
+              <button type="button" data-span="1" class="mini-btn span-preset active">1</button>
+              <button type="button" data-span="2" class="mini-btn span-preset">2</button>
+              <button type="button" data-span="3" class="mini-btn span-preset">3</button>
+              <button type="button" data-span="4" class="mini-btn span-preset">4</button>
+              <span class="span-custom-pill pill mono hidden"></span>
+              <button type="button" class="mini-btn span-inc" title="반복 구간 수 늘리기">+</button>
+              <button type="button" data-span="all" class="mini-btn span-preset">끝까지</button>
+            </div>
+          </div>
           <div class="filter-strip">
             <button data-filter="all" class="filter-btn filter-pill active">전체</button>
             <button data-filter="todo" class="filter-btn filter-pill">미완료</button>
-            <button data-filter="done" class="filter-btn filter-pill">완료</button>
             <button data-filter="chorus" class="filter-btn filter-pill">1·2절/후렴</button>
             <button data-filter="rap" class="filter-btn filter-pill">랩/브릿지</button>
+            <button data-filter="red" class="filter-btn filter-pill">🔴 집중<span class="filter-cnt" data-cnt="red"></span></button>
+            <button data-filter="orange" class="filter-btn filter-pill">🟠 몇번더<span class="filter-cnt" data-cnt="orange"></span></button>
+            <button data-filter="yellow" class="filter-btn filter-pill">🟡 조금더<span class="filter-cnt" data-cnt="yellow"></span></button>
+            <button data-filter="green" class="filter-btn filter-pill">🟢 완료<span class="filter-cnt" data-cnt="green"></span></button>
           </div>
         </div>
         <div id="sectionList" class="section-list"></div>
@@ -764,7 +976,9 @@
         <div class="kbd-item"><span>재생 / 일시정지</span><strong class="mono">Space</strong></div>
         <div class="kbd-item"><span>구간 처음부터</span><strong class="mono">R</strong></div>
         <div class="kbd-item"><span>좌우 반전</span><strong class="mono">M</strong></div>
+        <div class="kbd-item"><span>구간 반복 ON/OFF</span><strong class="mono">L</strong></div>
         <div class="kbd-item"><span>중앙 확대 전환</span><strong class="mono">Z</strong></div>
+        <div class="kbd-item"><span>연속 구간 수 증감</span><strong class="mono">- / +</strong></div>
         <div class="kbd-item"><span>이전 / 다음 구간</span><strong class="mono">[ / ]</strong></div>
         <div class="kbd-item"><span>±1초 이동</span><strong class="mono">← / →</strong></div>
         <div class="kbd-item"><span>±1프레임</span><strong class="mono">Shift+←/→</strong></div>
@@ -778,6 +992,16 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
+    const VALID_STATUSES = ['none', 'red', 'orange', 'yellow', 'green'];
+    const STATUS_META = {
+      none:   { label: '미체크',   title: '미체크' },
+      red:    { label: '집중 연습', title: '빨강 · 집중 연습 필요' },
+      orange: { label: '몇 번 더', title: '주황 · 몇 번 더 연습 필요' },
+      yellow: { label: '조금만 더', title: '노랑 · 조금만 더 연습' },
+      green:  { label: '완료됨',   title: '초록 · 마스터 완료됨' }
+    };
+    const PREFS_KEY = 'worship_choreo_prefs_v1';
+
     let songsDb = [];
     let currentSong = null;
     let sections = [];
@@ -785,6 +1009,7 @@
     let filterMode = 'all';
     let isMirrored = false;
     let isLooping = true;
+    let loopSpan = 1; // integer >= 1 or 'all'
     let playbackSpeed = 1.0;
     let countdownSec = 3;
     let zoomLevel = 1.0;
@@ -792,8 +1017,20 @@
     let panY = 0;
     let countdownTimer = null;
     let audioCtx = null;
-    let mobileTab = 'sections'; // On mobile, show 18 sections right below the video first!
+    let mobileTab = 'sections'; // On mobile, show sections right below the video first!
     let loopCheckRaf = null;
+    let lastPlayingSecId = null;
+
+    try {
+      const savedPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+      if (savedPrefs.loopSpan === 'all' || (Number.isInteger(savedPrefs.loopSpan) && savedPrefs.loopSpan >= 1)) {
+        loopSpan = savedPrefs.loopSpan;
+      }
+    } catch (e) {}
+
+    function savePrefs() {
+      try { localStorage.setItem(PREFS_KEY, JSON.stringify({ loopSpan })); } catch (e) {}
+    }
 
     const songSelect = document.getElementById('songSelect');
     const songSubtitle = document.getElementById('songSubtitle');
@@ -828,6 +1065,7 @@
     const btnLoop = document.getElementById('btnLoop');
     const loopState = document.getElementById('loopState');
     const countdownSelect = document.getElementById('countdownSelect');
+    const loopSpanRangeLabel = document.getElementById('loopSpanRangeLabel');
 
     const speedSlider = document.getElementById('speedSlider');
     const speedReadout = document.getElementById('speedReadout');
@@ -840,13 +1078,17 @@
 
     const activeSecTag = document.getElementById('activeSecTag');
     const activeSecTitle = document.getElementById('activeSecTitle');
+    const activeLoopHint = document.getElementById('activeLoopHint');
     const activeSecLyric = document.getElementById('activeSecLyric');
-    const btnToggleDone = document.getElementById('btnToggleDone');
+    const activeStatusGroup = document.getElementById('activeStatusGroup');
     const editStartVal = document.getElementById('editStartVal');
     const editEndVal = document.getElementById('editEndVal');
     const sectionNote = document.getElementById('sectionNote');
     const sectionList = document.getElementById('sectionList');
-    const progressBar = document.getElementById('progressBar');
+    const progGreen = document.getElementById('progGreen');
+    const progYellow = document.getElementById('progYellow');
+    const progOrange = document.getElementById('progOrange');
+    const progRed = document.getElementById('progRed');
     const progressText = document.getElementById('progressText');
     const mobileSecCount = document.getElementById('mobileSecCount');
     const toastEl = document.getElementById('toast');
@@ -881,15 +1123,25 @@
 
     function storageKey(songId) { return `worship_choreo_song_${songId}_v1`; }
 
+    function normalizeStatus(sec) {
+      if (sec && VALID_STATUSES.includes(sec.status)) return sec.status;
+      return sec && sec.done ? 'green' : 'none';
+    }
+
     function loadSongSections(song) {
       try {
         const raw = localStorage.getItem(storageKey(song.id));
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map(s => {
+              const status = normalizeStatus(s);
+              return { ...s, status, done: status === 'green', note: s.note || '' };
+            });
+          }
         }
       } catch (e) {}
-      return song.sections.map(s => ({ ...s, done: false, note: '' }));
+      return song.sections.map(s => ({ ...s, status: 'none', done: false, note: '' }));
     }
 
     function saveSongSections() {
@@ -897,8 +1149,82 @@
       try { localStorage.setItem(storageKey(currentSong.id), JSON.stringify(sections)); } catch (e) {}
     }
 
+    function setSectionStatus(sec, targetStatus) {
+      if (!sec || !VALID_STATUSES.includes(targetStatus)) return;
+      sec.status = (sec.status === targetStatus) ? 'none' : targetStatus;
+      sec.done = (sec.status === 'green');
+      saveSongSections();
+      updateActiveUI();
+      renderSectionList();
+      updateProgress();
+    }
+
     function getActiveSection() {
       return sections.find(s => s.id === activeId) || sections[0];
+    }
+
+    function getLoopSections() {
+      if (!sections.length) return [];
+      const idx = sections.findIndex(s => s.id === activeId);
+      const startIdx = idx >= 0 ? idx : 0;
+      const remain = Math.max(1, sections.length - startIdx);
+      const count = loopSpan === 'all' ? remain : Math.max(1, Math.min(Number(loopSpan) || 1, remain));
+      return sections.slice(startIdx, startIdx + count);
+    }
+
+    function getLoopRange() {
+      const loopSecs = getLoopSections();
+      if (!loopSecs.length) return { start: 0, end: 1, count: 0, first: null, last: null, sections: [] };
+      const start = Math.min(...loopSecs.map(s => s.start));
+      const end = Math.max(start + 1.0, ...loopSecs.map(s => s.end));
+      return {
+        start,
+        end,
+        count: loopSecs.length,
+        first: loopSecs[0],
+        last: loopSecs[loopSecs.length - 1],
+        sections: loopSecs
+      };
+    }
+
+    function setLoopSpan(val, notify = true) {
+      if (val === 'all') {
+        loopSpan = 'all';
+      } else {
+        const maxLen = Math.max(1, sections.length || 1);
+        loopSpan = Math.max(1, Math.min(maxLen, Math.round(Number(val) || 1)));
+      }
+      savePrefs();
+      if (!isLooping && (loopSpan === 'all' || loopSpan > 1)) {
+        isLooping = true;
+        syncLoopToggleUI();
+      }
+      lastPlayingSecId = null;
+      updateActiveUI();
+      renderTimeline();
+      renderSectionList();
+
+      if (notify && sections.length > 0) {
+        const range = getLoopRange();
+        if (range.count > 1) {
+          showToast(`🔗 #${range.first.num} ~ #${range.last.num} (${range.count}구간) 연속 반복`);
+        } else if (range.first) {
+          showToast(`🔁 #${range.first.num} 단일 구간 반복`);
+        }
+      }
+    }
+
+    function stepLoopSpan(delta) {
+      if (!sections.length) return;
+      if (loopSpan === 'all') {
+        if (delta < 0) {
+          const curCount = getLoopRange().count;
+          setLoopSpan(Math.max(1, curCount - 1), true);
+        }
+        return;
+      }
+      const next = Math.max(1, Math.min(sections.length, loopSpan + delta));
+      if (next !== loopSpan) setLoopSpan(next, true);
     }
 
     function getDuration() {
@@ -936,18 +1262,20 @@
     }
 
     function startSectionPlayback(useCountdown = true) {
-      const sec = getActiveSection();
-      if (!sec) return;
+      const range = getLoopRange();
+      if (!range.first) return;
       tapStartOverlay.classList.add('hidden');
       cancelCountdown();
       videoEl.pause();
-      try { videoEl.currentTime = sec.start; } catch (e) {}
+      try { videoEl.currentTime = range.start; } catch (e) {}
       videoEl.playbackRate = playbackSpeed;
 
       if (useCountdown && countdownSec > 0) {
         let remaining = countdownSec;
         countdownOverlay.classList.remove('hidden');
-        countdownSub.textContent = `#${sec.num} ${sec.title} · 준비!`;
+        countdownSub.textContent = range.count > 1
+          ? `#${range.first.num}~#${range.last.num} (${range.count}구간) · 준비!`
+          : `#${range.first.num} ${range.first.title} · 준비!`;
         const showNum = (val, isGo = false) => {
           countdownNum.textContent = val;
           playBeep(isGo ? 990 : 660, isGo ? 0.14 : 0.08);
@@ -963,7 +1291,7 @@
             showNum('GO!', true);
             setTimeout(() => {
               countdownOverlay.classList.add('hidden');
-              try { videoEl.currentTime = sec.start; } catch (e) {}
+              try { videoEl.currentTime = range.start; } catch (e) {}
               videoEl.playbackRate = playbackSpeed;
               videoEl.play().catch(() => {});
             }, 220);
@@ -974,7 +1302,16 @@
       }
     }
 
-    // Tight rAF loop checker for crisp A-B looping on iOS & Android
+    function highlightPlayingSectionInList(playingId) {
+      sectionList.querySelectorAll('.sec-item').forEach(el => {
+        const match = playingId && el.dataset.id === playingId;
+        el.classList.toggle('playing-now', Boolean(match));
+        const pill = el.querySelector('.playing-pill');
+        if (pill) pill.classList.toggle('hidden', !match);
+      });
+    }
+
+    // Tight rAF loop checker for crisp A-B & multi-section looping on iOS & Android
     function tickLoopCheck() {
       if (!videoEl.paused && !videoEl.ended && sections.length > 0) {
         const t = videoEl.currentTime;
@@ -982,8 +1319,17 @@
         timeCurrent.textContent = fmtTime(t);
         timelinePlayhead.style.left = `${Math.min(100, (t / dur) * 100)}%`;
 
-        const sec = getActiveSection();
-        if (isLooping && sec && t >= sec.end) {
+        const range = getLoopRange();
+        if (range.count > 1) {
+          const playingSec = range.sections.find(s => t >= s.start && t < s.end)
+            || (t >= range.last.start ? range.last : range.first);
+          if (playingSec && playingSec.id !== lastPlayingSecId) {
+            lastPlayingSecId = playingSec.id;
+            hudLyricText.textContent = `[#${playingSec.num} ${playingSec.tag}] ${playingSec.lyric}`;
+            highlightPlayingSectionInList(playingSec.id);
+          }
+        }
+        if (isLooping && range.count > 0 && t >= range.end) {
           startSectionPlayback(countdownSec > 0);
         }
       }
@@ -997,6 +1343,7 @@
       activeId = (song.defaultSectionId && sections.find(s => s.id === song.defaultSectionId))
         ? song.defaultSectionId
         : sections[0].id;
+      lastPlayingSecId = null;
 
       songSubtitle.textContent = `${song.subtitle} · ${sections.length}개 파트`;
       mobileSecCount.textContent = sections.length;
@@ -1009,7 +1356,7 @@
 
       videoEl.onloadedmetadata = () => {
         timeTotal.textContent = fmtTime(getDuration());
-        try { videoEl.currentTime = getActiveSection().start; } catch (e) {}
+        try { videoEl.currentTime = getLoopRange().start; } catch (e) {}
         videoEl.playbackRate = playbackSpeed;
         renderTimeline();
       };
@@ -1061,7 +1408,7 @@
         videoUrl: `videos/${currentSong.id}.mp4`,
         duration: +getDuration().toFixed(2),
         defaultSectionId: activeId,
-        sections: sections.map(({ done, note, ...rest }) => rest)
+        sections: sections.map(({ done, status, note, ...rest }) => rest)
       };
       const text = JSON.stringify(payload, null, 2);
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1079,6 +1426,8 @@
     });
     videoEl.addEventListener('pause', () => {
       btnPlayPause.textContent = '▶ 재생';
+      highlightPlayingSectionInList(null);
+      lastPlayingSecId = null;
     });
     videoEl.addEventListener('timeupdate', () => {
       const dur = getDuration();
@@ -1089,9 +1438,9 @@
     btnPlayPause.addEventListener('click', () => {
       if (countdownTimer) { cancelCountdown(); return; }
       if (videoEl.paused) {
-        const sec = getActiveSection();
-        if (sec && (videoEl.currentTime < sec.start || videoEl.currentTime >= sec.end)) {
-          videoEl.currentTime = sec.start;
+        const range = getLoopRange();
+        if (range.count > 0 && (videoEl.currentTime < range.start || videoEl.currentTime >= range.end)) {
+          videoEl.currentTime = range.start;
         }
         videoEl.playbackRate = playbackSpeed;
         videoEl.play().catch(() => {});
@@ -1103,7 +1452,7 @@
     document.getElementById('btnRestartLoop').addEventListener('click', () => startSectionPlayback(true));
     document.getElementById('btnCancelCountdown').addEventListener('click', () => {
       cancelCountdown();
-      videoEl.currentTime = getActiveSection().start;
+      videoEl.currentTime = getLoopRange().start;
       videoEl.play().catch(() => {});
     });
     document.getElementById('btnBack1s').addEventListener('click', () => { videoEl.currentTime = Math.max(0, videoEl.currentTime - 1); });
@@ -1148,15 +1497,59 @@
     }
     btnMirror.addEventListener('click', toggleMirror);
 
-    function toggleLoop() {
-      isLooping = !isLooping;
+    function syncLoopToggleUI() {
       loopState.textContent = isLooping ? 'ON' : 'OFF';
       loopState.classList.toggle('on', isLooping);
       btnLoop.classList.toggle('on', isLooping);
       hudLoopBadge.classList.toggle('hidden', !isLooping);
+      const range = getLoopRange();
+      hudLoopBadge.textContent = range.count > 1 ? `🔁 ${range.count}구간 반복` : '🔁 반복 ON';
+    }
+
+    function toggleLoop() {
+      isLooping = !isLooping;
+      syncLoopToggleUI();
     }
     btnLoop.addEventListener('click', toggleLoop);
     countdownSelect.addEventListener('change', e => { countdownSec = Number(e.target.value); });
+
+    // Bind both synchronized loop span control bars (Controls panel & Playlist header)
+    document.querySelectorAll('.loop-span-controls .span-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const raw = btn.dataset.span;
+        setLoopSpan(raw === 'all' ? 'all' : Number(raw), true);
+      });
+    });
+    document.querySelectorAll('.loop-span-controls .span-dec').forEach(btn => {
+      btn.addEventListener('click', () => stepLoopSpan(-1));
+    });
+    document.querySelectorAll('.loop-span-controls .span-inc').forEach(btn => {
+      btn.addEventListener('click', () => stepLoopSpan(1));
+    });
+
+    function updateLoopSpanControls() {
+      const range = getLoopRange();
+      document.querySelectorAll('.loop-span-controls').forEach(group => {
+        group.querySelectorAll('.span-preset').forEach(btn => {
+          const val = btn.dataset.span;
+          const isMatch = (val === 'all' && loopSpan === 'all') || (val !== 'all' && Number(val) === loopSpan);
+          btn.classList.toggle('active', isMatch);
+        });
+        const customPill = group.querySelector('.span-custom-pill');
+        if (customPill) {
+          const isCustom = typeof loopSpan === 'number' && loopSpan > 4;
+          customPill.classList.toggle('hidden', !isCustom);
+          if (isCustom) customPill.textContent = `${loopSpan}구간`;
+        }
+      });
+
+      if (range.first) {
+        loopSpanRangeLabel.textContent = range.count > 1
+          ? `#${range.first.num}~#${range.last.num} (${range.count}구간)`
+          : `#${range.first.num} (1구간)`;
+      }
+      syncLoopToggleUI();
+    }
 
     function applyZoomPan() {
       zoomLayer.style.transform = `translate(${panX}%, ${panY}%) scale(${zoomLevel})`;
@@ -1238,10 +1631,11 @@
     });
 
     sectionNote.addEventListener('input', e => { getActiveSection().note = e.target.value; saveSongSections(); });
-    btnToggleDone.addEventListener('click', () => {
-      const sec = getActiveSection();
-      sec.done = !sec.done;
-      saveSongSections(); updateActiveUI(); renderSectionList(); updateProgress();
+
+    activeStatusGroup.querySelectorAll('.status-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setSectionStatus(getActiveSection(), btn.dataset.status);
+      });
     });
 
     document.getElementById('btnAddSection').addEventListener('click', () => {
@@ -1251,7 +1645,7 @@
         id: 'custom_' + Date.now(), num: sections.length + 1, tag: '내 구간', group: 'chorus',
         title: `커스텀 집중 구간 ${sections.length + 1}`,
         lyric: `${fmtTime(cur)} ~ ${fmtTime(end)} 직접 추가한 연습 구간`,
-        start: cur, end: end, thumb: '', done: false, note: ''
+        start: cur, end: end, thumb: '', status: 'none', done: false, note: ''
       };
       sections.push(newSec);
       saveSongSections();
@@ -1290,6 +1684,9 @@
       if (e.code === 'Space') { e.preventDefault(); btnPlayPause.click(); }
       else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); startSectionPlayback(true); }
       else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleMirror(); }
+      else if (e.key === 'l' || e.key === 'L') { e.preventDefault(); toggleLoop(); }
+      else if (e.key === '-') { e.preventDefault(); stepLoopSpan(-1); }
+      else if (e.key === '=' || e.key === '+') { e.preventDefault(); stepLoopSpan(1); }
       else if (e.key === 'z' || e.key === 'Z') {
         e.preventDefault();
         if (zoomLevel < 1.3) { zoomLevel = 1.6; panX = 0; panY = -6; }
@@ -1308,60 +1705,110 @@
 
     function selectSection(id, autoPlay = true) {
       activeId = id;
+      lastPlayingSecId = null;
       updateActiveUI();
       renderTimeline();
       renderSectionList();
       if (autoPlay) startSectionPlayback(countdownSec > 0);
-      else try { videoEl.currentTime = getActiveSection().start; } catch (e) {}
+      else try { videoEl.currentTime = getLoopRange().start; } catch (e) {}
     }
 
     function updateActiveUI() {
       const sec = getActiveSection();
       if (!sec) return;
-      const dur = (sec.end - sec.start).toFixed(1);
+      const range = getLoopRange();
+      const rangeDur = (range.end - range.start).toFixed(1);
+
       activeSecTag.textContent = sec.tag;
       activeSecTitle.textContent = `#${sec.num} ${sec.title}`;
       activeSecLyric.textContent = sec.lyric;
       editStartVal.textContent = fmtTime(sec.start);
       editEndVal.textContent = fmtTime(sec.end);
-      loopRangeReadout.textContent = `${fmtTime(sec.start)} – ${fmtTime(sec.end)} (${dur}s)`;
       sectionNote.value = sec.note || '';
-      hudSectionBadge.textContent = `#${sec.num} ${sec.tag}`;
-      hudLyricText.textContent = sec.lyric;
-      tapStartLabel.textContent = `탭해서 #${sec.num} ${sec.tag} 연습 시작`;
 
-      btnToggleDone.textContent = sec.done ? '✅ 마스터 완료됨' : '⬜ 연습 완료 표시';
-      btnToggleDone.classList.toggle('active', sec.done);
+      if (range.count > 1) {
+        loopRangeReadout.textContent = `${fmtTime(range.start)} – ${fmtTime(range.end)} (${rangeDur}s · #${range.first.num}~#${range.last.num})`;
+        hudSectionBadge.textContent = `#${range.first.num}~#${range.last.num} (${range.count}구간)`;
+        hudLyricText.textContent = `[#${sec.num} ${sec.tag}] ${sec.lyric}`;
+        tapStartLabel.textContent = `탭해서 #${range.first.num}~#${range.last.num} (${range.count}구간) 연습 시작`;
+        activeLoopHint.textContent = `연속 #${range.first.num}~#${range.last.num} (${range.count}구간)`;
+        activeLoopHint.classList.remove('hidden');
+      } else {
+        loopRangeReadout.textContent = `${fmtTime(sec.start)} – ${fmtTime(sec.end)} (${rangeDur}s)`;
+        hudSectionBadge.textContent = `#${sec.num} ${sec.tag}`;
+        hudLyricText.textContent = sec.lyric;
+        tapStartLabel.textContent = `탭해서 #${sec.num} ${sec.tag} 연습 시작`;
+        activeLoopHint.classList.add('hidden');
+      }
+
+      const curStatus = normalizeStatus(sec);
+      activeStatusGroup.querySelectorAll('.status-pill').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.status === curStatus);
+      });
+
+      updateLoopSpanControls();
     }
 
     function renderTimeline() {
       const dur = getDuration();
-      const sec = getActiveSection();
-      if (!sec) return;
-      timelineLoopRegion.style.left = `${(sec.start / dur) * 100}%`;
-      timelineLoopRegion.style.width = `${Math.max(0.8, ((sec.end - sec.start) / dur) * 100)}%`;
+      const range = getLoopRange();
+      if (!range.first) return;
+      timelineLoopRegion.style.left = `${(range.start / dur) * 100}%`;
+      timelineLoopRegion.style.width = `${Math.max(0.8, ((range.end - range.start) / dur) * 100)}%`;
       timelineTicks.innerHTML = sections.map(s => `<div class="timeline-tick" style="left:${(s.start / dur) * 100}%"></div>`).join('');
     }
 
     function updateProgress() {
-      const doneCount = sections.filter(s => s.done).length;
-      progressBar.style.width = `${sections.length ? Math.round((doneCount / sections.length) * 100) : 0}%`;
-      progressText.textContent = `${doneCount}/${sections.length}`;
+      const total = sections.length;
+      const counts = { red: 0, orange: 0, yellow: 0, green: 0 };
+      sections.forEach(s => {
+        const st = normalizeStatus(s);
+        if (counts[st] !== undefined) counts[st] += 1;
+      });
+      const pct = n => (total ? (n / total) * 100 : 0);
+      progGreen.style.width = `${pct(counts.green)}%`;
+      progYellow.style.width = `${pct(counts.yellow)}%`;
+      progOrange.style.width = `${pct(counts.orange)}%`;
+      progRed.style.width = `${pct(counts.red)}%`;
+      progressText.textContent = `${counts.green}/${total}`;
+
+      document.querySelectorAll('.filter-cnt').forEach(el => {
+        const key = el.dataset.cnt;
+        const c = counts[key] || 0;
+        el.textContent = c > 0 ? ` ${c}` : '';
+      });
     }
 
     function renderSectionList() {
+      const loopSecs = getLoopSections();
+      const loopOrderMap = new Map(loopSecs.map((s, idx) => [s.id, idx]));
+      const multiLoop = loopSecs.length > 1;
+
       const filtered = sections.filter(s => {
-        if (filterMode === 'todo') return !s.done;
-        if (filterMode === 'done') return s.done;
+        const st = normalizeStatus(s);
+        if (filterMode === 'todo') return st !== 'green';
+        if (filterMode === 'red' || filterMode === 'orange' || filterMode === 'yellow' || filterMode === 'green') return st === filterMode;
         if (filterMode === 'chorus') return s.group === 'chorus';
         if (filterMode === 'rap') return s.group === 'rap';
         return true;
       });
+
       sectionList.innerHTML = filtered.map(s => {
         const isActive = s.id === activeId;
+        const loopIdx = loopOrderMap.has(s.id) ? loopOrderMap.get(s.id) : -1;
+        const isInLoop = !isActive && loopIdx > 0;
+        const isPlaying = multiLoop && !videoEl.paused && lastPlayingSecId === s.id;
         const dur = (s.end - s.start).toFixed(1);
+        const st = normalizeStatus(s);
+        const meta = STATUS_META[st] || STATUS_META.none;
+
+        const classes = ['sec-item'];
+        if (isActive) classes.push('active');
+        else if (isInLoop) classes.push('in-loop');
+        if (isPlaying) classes.push('playing-now');
+
         return `
-          <div data-id="${s.id}" class="sec-item ${isActive ? 'active' : ''}">
+          <div data-id="${s.id}" class="${classes.join(' ')}">
             <div class="sec-thumb-wrap">
               ${s.thumb ? `<img src="${s.thumb}" alt="" loading="lazy" />` : ''}
               <span class="sec-dur mono">${dur}s</span>
@@ -1370,27 +1817,35 @@
               <div class="sec-meta">
                 <strong class="mono muted">#${s.num}</strong>
                 <span class="sec-tag">${s.tag}</span>
+                ${multiLoop && loopIdx >= 0 ? `<span class="loop-order-tag mono">${loopIdx + 1}/${loopSecs.length}</span>` : ''}
+                ${multiLoop && loopIdx >= 0 ? `<span class="playing-pill ${isPlaying ? '' : 'hidden'}">▶</span>` : ''}
                 <span class="mono muted" style="margin-left:auto;">${fmtTime(s.start)}</span>
               </div>
               <div class="sec-title">${s.title}</div>
               <div class="sec-lyric">${s.lyric}</div>
+              <div class="status-row" role="group" aria-label="#${s.num} 연습 상태">
+                <button data-sec-id="${s.id}" data-status="red" type="button" class="status-dot ${st === 'red' ? 'selected' : ''}" title="빨강 · 집중 연습 필요">${st === 'red' ? '•' : ''}</button>
+                <button data-sec-id="${s.id}" data-status="orange" type="button" class="status-dot ${st === 'orange' ? 'selected' : ''}" title="주황 · 몇 번 더 연습 필요">${st === 'orange' ? '•' : ''}</button>
+                <button data-sec-id="${s.id}" data-status="yellow" type="button" class="status-dot ${st === 'yellow' ? 'selected' : ''}" title="노랑 · 조금만 더 연습">${st === 'yellow' ? '•' : ''}</button>
+                <button data-sec-id="${s.id}" data-status="green" type="button" class="status-dot ${st === 'green' ? 'selected' : ''}" title="초록 · 완료됨">✓</button>
+                <span class="status-label ${st}">${meta.label}</span>
+              </div>
             </div>
-            <button data-done-id="${s.id}" type="button" class="done-btn" title="완료 토글">${s.done ? '✅' : '⬜'}</button>
           </div>
         `;
       }).join('');
 
       sectionList.querySelectorAll('.sec-item').forEach(el => {
         el.addEventListener('click', e => {
-          if (e.target.closest('.done-btn')) return;
+          if (e.target.closest('.status-dot')) return;
           selectSection(el.dataset.id, true);
         });
       });
-      sectionList.querySelectorAll('.done-btn').forEach(btn => {
+      sectionList.querySelectorAll('.status-dot').forEach(btn => {
         btn.addEventListener('click', e => {
           e.stopPropagation();
-          const sec = sections.find(s => s.id === btn.dataset.doneId);
-          if (sec) { sec.done = !sec.done; saveSongSections(); updateActiveUI(); renderSectionList(); updateProgress(); }
+          const sec = sections.find(s => s.id === btn.dataset.secId);
+          if (sec) setSectionStatus(sec, btn.dataset.status);
         });
       });
     }

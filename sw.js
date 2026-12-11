@@ -1,4 +1,4 @@
-const CACHE_NAME = 'worship-choreo-v1';
+const CACHE_NAME = 'worship-choreo-v2';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg', './data/songs.json'];
 
 self.addEventListener('install', event => {
