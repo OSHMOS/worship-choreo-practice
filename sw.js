@@ -1,4 +1,4 @@
-const CACHE_NAME = 'worship-choreo-v3';
+const CACHE_NAME = 'worship-choreo-v4';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg', './data/songs.json'];
 
 self.addEventListener('install', event => {
@@ -19,8 +19,8 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
-  // Let browser handle video range requests directly
-  if (url.pathname.endsWith('.mp4') || event.request.headers.has('range')) {
+  // Let browser handle cross-origin requests (e.g. Google Analytics) and video range requests directly
+  if (url.origin !== self.location.origin || url.pathname.endsWith('.mp4') || event.request.headers.has('range')) {
     return;
   }
   event.respondWith(

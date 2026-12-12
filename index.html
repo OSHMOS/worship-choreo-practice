@@ -11,6 +11,14 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <title>청년부 워십 안무 연습실</title>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XP07KEGZ07"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-XP07KEGZ07');
+  </script>
   <style>
     :root {
       --bg: #0c0f16;
@@ -1170,6 +1178,12 @@
       try { localStorage.setItem(storageKey(currentSong.id), JSON.stringify(sections)); } catch (e) {}
     }
 
+    function trackEvent(name, params = {}) {
+      try {
+        if (typeof gtag === 'function') gtag('event', name, params);
+      } catch (e) {}
+    }
+
     function setSectionStatus(sec, targetStatus) {
       if (!sec || !VALID_STATUSES.includes(targetStatus)) return;
       sec.status = (sec.status === targetStatus) ? 'none' : targetStatus;
@@ -1178,6 +1192,11 @@
       updateActiveUI();
       renderSectionList();
       updateProgress();
+      trackEvent('practice_status', {
+        song_id: currentSong ? currentSong.id : '',
+        section_label: `#${sec.num} ${sec.tag}`,
+        status: sec.status
+      });
     }
 
     function getActiveSection() {
@@ -1232,6 +1251,11 @@
         } else if (range.first) {
           showToast(`🔁 #${range.first.num} 단일 구간 반복`);
         }
+        trackEvent('loop_span_change', {
+          song_id: currentSong ? currentSong.id : '',
+          loop_span: String(loopSpan),
+          section_count: range.count
+        });
       }
     }
 
@@ -1284,6 +1308,13 @@
     function startSectionPlayback(useCountdown = true) {
       const range = getLoopRange();
       if (!range.first) return;
+      trackEvent('section_practice', {
+        song_id: currentSong ? currentSong.id : '',
+        section_label: `#${range.first.num} ${range.first.tag}`,
+        section_count: range.count,
+        playback_speed: playbackSpeed,
+        mirrored: isMirrored ? 1 : 0
+      });
       tapStartOverlay.classList.add('hidden');
       cancelCountdown();
       videoEl.pause();
